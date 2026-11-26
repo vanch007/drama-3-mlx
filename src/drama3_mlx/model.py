@@ -92,7 +92,8 @@ class Drama3Model(nn.Module):
             codec.load_weights(list(codec_weights.items()), strict=False)
 
         # 4. Stream load sharded weights into backbone and tower
-        weight_files = sorted(model_dir.glob("*.safetensors"))
+        # Skip macOS AppleDouble files ("._*"), which exFAT/FAT volumes create next to every file.
+        weight_files = sorted(p for p in model_dir.glob("*.safetensors") if not p.name.startswith("._"))
         if not weight_files:
             raise FileNotFoundError(f"No safetensors found in {model_dir}")
 
